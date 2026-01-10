@@ -1,0 +1,31 @@
+# Azure Pipelines snippet to run tests and publish TestResults and ExtentReport HTML
+# Include after your build/test steps. Assumes tests output to PlaywrightTests/bin/Debug/net8.0/TestResults
+
+trigger: none
+
+stages:
+- stage: Test
+  jobs:
+  - job: RunTests
+    pool:
+      vmImage: 'windows-latest'
+    steps:
+    - task: UseDotNet@2
+      displayName: 'Use .NET 8 SDK'
+      inputs:
+        packageType: 'sdk'
+        version: '8.x'
+
+    - script: dotnet test PlaywrightTests/PlaywrightTests.csproj --logger "trx;LogFileName=TestResults.trx"
+      displayName: 'Run tests'
+
+    - task: PublishTestResults@2
+      inputs:
+        testResultsFiles: '**/TestResults.trx'
+        testRunTitle: 'PlaywrightTests'
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        PathtoPublish: 'PlaywrightTests/bin/Debug/net8.0/TestResults'
+        ArtifactName: 'TestResults'
+        publishLocation: 'Container'

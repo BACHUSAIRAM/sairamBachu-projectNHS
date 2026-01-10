@@ -1,0 +1,46 @@
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+stages:
+- stage: Test
+  jobs:
+  - job: RunTests
+    steps:
+    - task: UseDotNet@2
+      inputs:
+        packageType: 'sdk'
+        version: '8.x'
+
+    - script: |
+        echo "## Running tests"
+        dotnet restore
+        dotnet test PlaywrightTests/PlaywrightTests.csproj --logger "trx;LogFileName=TestResults.trx"
+      displayName: 'Run tests'
+
+    - task: PublishTestResults@2
+      inputs:
+        testResultsFiles: '**/TestResults.trx'
+        testRunTitle: 'PlaywrightTests'
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        PathtoPublish: 'PlaywrightTests/bin/Debug/net8.0/TestResults'
+        ArtifactName: 'TestResults'
+        publishLocation: 'Container'
+
+    - task: PowerShell@2
+      displayName: 'Compress and cleanup TestResults'
+      inputs:
+        pwsh: true
+        targetType: 'filePath'
+        filePath: 'ci/cleanup-and-compress.ps1'
+        arguments: "-root 'PlaywrightTests/bin/Debug/net8.0/TestResults' -keep 5"

@@ -66,9 +66,10 @@ namespace PlaywrightTests.Steps
             // Force headless off for debugging as requested
             bool headless = false;
 
+            var parentTestName = _scenarioContext.ScenarioInfo.Title;
             try
             {
-                ExtentReportHelper.CreateTest(_scenarioContext.ScenarioInfo.Title);
+                ExtentReportHelper.CreateTest(parentTestName);
                 ExtentReportHelper.LogInfo($"Browsers: {string.Join(',', browsersToRun)}, Environment: {_config.EnvironmentName}");
             }
             catch { }
@@ -80,8 +81,9 @@ namespace PlaywrightTests.Steps
             var contexts = new List<IBrowserContext>();
             var pages = new List<IPage>();
 
-            foreach (var browserName in browsersToRun)
+            for (int i = 0; i < browsersToRun.Count; i++)
             {
+                var browserName = browsersToRun[i];
                 IBrowserType browserType = browserName.Equals("firefox", StringComparison.OrdinalIgnoreCase)
                     ? _playwright.Firefox
                     : _playwright.Chromium;
@@ -114,6 +116,16 @@ namespace PlaywrightTests.Steps
                     Snapshots = true,
                     Sources = true
                 });
+
+                var browserLabel = GetLabelForBrowser(browserName, i);
+
+                // Create a node in Extent report for this browser run
+                try
+                {
+                    ExtentReportHelper.CreateNode(parentTestName, browserLabel);
+                    ExtentReportHelper.LogInfo($"Started browser node: {browserLabel}");
+                }
+                catch { }
 
                 browsers.Add(browser);
                 contexts.Add(context);
@@ -162,8 +174,12 @@ namespace PlaywrightTests.Steps
                     {
                         try
                         {
-                            // Save trace for each context
+                            // Stop tracing and attribute to the browser node
                             await context.Tracing.StopAsync(new TracingStopOptions { Path = tracePath });
+
+                            // Set current report node to this browser for attachments/logs
+                            ExtentReportHelper.SetCurrentTest(_scenarioContext.ScenarioInfo.Title, browserLabel);
+
                             if (failed)
                             {
                                 var error = _scenarioContext.TestError?.ToString() ?? "Unknown error";
@@ -179,6 +195,11 @@ namespace PlaywrightTests.Steps
                                 {
                                     ExtentReportHelper.AttachFile(logPath, $"Error Log ({browserLabel})");
                                 }
+                            }
+                            else
+                            {
+                                // Mark node as passed for this browser
+                                ExtentReportHelper.LogPass($"Browser run succeeded: {browserLabel}");
                             }
                         }
                         catch { }
@@ -208,9 +229,60 @@ namespace PlaywrightTests.Steps
             _specFlowContext.Playwright = null;
         }
 
+        [BeforeStep]
+        public void BeforeStep()
+        {
+            // Record step start time for duration calculation
+            try
+            {
+                _scenarioContext["_currentStepStart"] = DateTime.UtcNow;
+            }
+            catch { }
+        }
+
+        [AfterStep]
+        public async Task AfterStepAsync()
+        {
+            try
+            {
+                // Compute duration
+                DateTime? start = null;
+                if (_scenarioContext.ContainsKey("_currentStepStart"))
+                {
+                    start = _scenarioContext["_currentStepStart"] as DateTime?;
+                }
+                var durationMs = start.HasValue ? (DateTime.UtcNow - start.Value).TotalMilliseconds : 0;
+
+                // Get step info
+                var stepInfo = _scenarioContext.StepContext?.StepInfo;
+                var stepText = stepInfo != null ? $"{stepInfo.StepDefinitionType} {stepInfo.Text}" : "Unknown Step";
+
+                // Create a node under the scenario for this step and log status/duration
+                var parentName = _scenarioContext.ScenarioInfo.Title;
+                ExtentReportHelper.CreateNode(parentName, stepText);
+
+                if (_scenarioContext.TestError != null)
+                {
+                    var errorMessage = _scenarioContext.TestError.ToString();
+                    ExtentReportHelper.LogError($"{errorMessage}\nDuration: {durationMs} ms");
+
+                    // Attach screenshot of first page if available
+                    var page = _specFlowContext.Page;
+                    if (page != null)
+                    {
+                        try { await ExtentReportHelper.AttachScreenshot(page, $"Step_Failure_{stepText}"); } catch { }
+                    }
+                }
+                else
+                {
+                    ExtentReportHelper.LogPass($"Passed\nDuration: {durationMs} ms");
+                }
+            }
+            catch { }
+        }
+
         private static string GetBrowserLabel(IBrowser browser)
         {
-            // Try to infer a browser label from the Browser.ToString() or other properties; fallback to index-based label
             try
             {
                 var s = browser.ToString();
@@ -218,6 +290,12 @@ namespace PlaywrightTests.Steps
             }
             catch { }
             return "browser";
+        }
+
+        private static string GetLabelForBrowser(string browserName, int index)
+        {
+            if (string.IsNullOrEmpty(browserName)) return $"browser{index}";
+            return browserName.Replace(' ', '_');
         }
 
         private static bool ShouldRetryInfraError(string error, out string reason)
