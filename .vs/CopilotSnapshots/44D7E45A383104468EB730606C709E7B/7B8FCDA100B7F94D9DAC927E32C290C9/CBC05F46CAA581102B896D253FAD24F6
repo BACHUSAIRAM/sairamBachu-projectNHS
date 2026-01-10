@@ -1,0 +1,24 @@
+﻿{
+  "TestEnvironment": {
+    "Name": "local",
+    "BaseUrl": "https://www.northumbria.nhs.uk/",
+    "Browser": "chrome",
+    "Headless": true,
+    "Timeout": 30000,
+    "ImplicitWait": 10000
+  },
+  "Playwright": {
+    "SlowMo": 0,
+    "DevTools": false
+  },
+  "TestData": {
+    "SearchTerms": [
+      "covid",
+      "appointments"
+    ]
+  },
+  "Reporting": {
+    // Reporting: ExtentReports (HTML) generated per run; ScreenshotOnFailure enabled
+    "ScreenshotOnFailure": true
+  }
+}

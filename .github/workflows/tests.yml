@@ -1,0 +1,82 @@
+name: NorthumbriaNHS Tests - GitHub Actions
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 2 * * *'  # Run daily at 2 AM UTC
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  TEST_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
+
+jobs:
+  test:
+    name: Test on ${{ matrix.browser }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        browser: [chrome, firefox]
+        exclude:
+          - os: windows-latest
+            browser: firefox
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    - name: Restore dependencies
+      run: dotnet restore
+      working-directory: PlaywrightTests
+
+    - name: Install Playwright browsers
+      run: dotnet build
+      working-directory: PlaywrightTests
+
+    - name: playwright install
+      run: playwright install
+      working-directory: PlaywrightTests
+
+    - name: Run Tests - ${{ matrix.browser }}
+      run: dotnet test --no-build --logger "trx;LogFileName=test-results-${{ matrix.browser }}.trx"
+      working-directory: PlaywrightTests
+      env:
+        PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+        DOTNET_ENVIRONMENT: ${{ env.TEST_ENVIRONMENT }}
+
+    - name: Collect Test Artifacts
+      if: always()
+      run: |
+        echo "Collecting Extent Report and artifacts"
+      working-directory: PlaywrightTests
+
+    - name: Upload Test Results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-results-${{ matrix.os }}-${{ matrix.browser }}
+        path: |
+          PlaywrightTests/**/*.trx
+          PlaywrightTests/**/TestResults/**
+
+    - name: Upload Extent HTML Report
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: extent-report-${{ matrix.os }}-${{ matrix.browser }}
+        path: PlaywrightTests/**/TestResults/**/ExtentReport.html
+
+    - name: Publish Test Results
+      if: always()
+      uses: EnricoMi/publish-unit-test-result-action@v2
+      with:
+        files: PlaywrightTests/test-results*.trx
+        check_name: Test Results - ${{ matrix.os }} - ${{ matrix.browser }}

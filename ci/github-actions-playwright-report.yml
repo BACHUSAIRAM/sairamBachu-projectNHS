@@ -1,0 +1,43 @@
+# GitHub Actions workflow to run tests across multiple browsers and upload TestResults artifacts
+name: Playwright Tests Matrix
+on:
+  workflow_dispatch: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        browser: [chrome, firefox, msedge]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install Playwright browsers
+        run: |
+          npm i -D @playwright/test@latest
+          npx playwright install --with-deps
+
+      - name: Restore
+        run: dotnet restore PlaywrightTests/PlaywrightTests.csproj
+
+      - name: Run tests (matrix: ${{ matrix.browser }})
+        env:
+          PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+        run: |
+          dotnet test PlaywrightTests/PlaywrightTests.csproj --logger "trx;LogFileName=TestResults.trx"
+
+      - name: Upload TestResults
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults-${{ matrix.browser }}
+          path: PlaywrightTests/bin/Debug/net8.0/TestResults

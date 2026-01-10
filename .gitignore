@@ -1,0 +1,17 @@
+# Ignore build output
+**/bin/
+**/obj/
+
+# Test run artifacts
+**/TestResults/
+
+# Playwright local packages
+PlaywrightTests/bin/Debug/net*/.playwright/
+
+# Local scripts artifacts
+scripts/artifacts/
+
+# User-specific
+*.user
+.vscode/
+.idea/

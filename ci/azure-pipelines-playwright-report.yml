@@ -1,0 +1,15 @@
+# Azure Pipelines snippet to publish TestResults folder and Playwright/Extent reports as build artifacts
+# Include this as an extra step in your pipeline after running 'dotnet test'
+
+trigger: none
+
+steps:
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish TestResults artifact'
+  inputs:
+    PathtoPublish: 'PlaywrightTests/bin/Debug/net8.0/TestResults'
+    ArtifactName: 'TestResults'
+    publishLocation: 'Container'
+
+# Optionally publish HTML report to Pipeline summary (requires marketplace extensions) or pipeline artifacts
+# If using GitHub Actions, you can use 'actions/upload-artifact' similarly.

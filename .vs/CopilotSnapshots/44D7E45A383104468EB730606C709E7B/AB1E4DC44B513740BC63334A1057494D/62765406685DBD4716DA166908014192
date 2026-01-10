@@ -1,0 +1,23 @@
+﻿{
+  "TestEnvironment": {
+    "Name": "prod",
+    "BaseUrl": "https://www.northumbria.nhs.uk/",
+    "Browser": "chrome",
+    "Headless": true,
+    "Timeout": 60000,
+    "ImplicitWait": 20000
+  },
+  "Playwright": {
+    "SlowMo": 200,
+    "DevTools": false
+  },
+  "TestData": {
+    "SearchTerms": [
+      "covid",
+      "appointments"
+    ]
+  },
+  "Reporting": {
+    "ScreenshotOnFailure": true
+  }
+}

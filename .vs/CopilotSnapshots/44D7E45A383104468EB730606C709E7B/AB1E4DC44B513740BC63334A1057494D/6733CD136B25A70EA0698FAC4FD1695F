@@ -1,0 +1,29 @@
+﻿{
+  "TestEnvironment": {
+    "Name": "staging",
+    "BaseUrl": "https://staging.northumbria.nhs.uk/",
+    "Browser": "chrome",
+    "Headless": true,
+    "Timeout": 30000,
+    "ImplicitWait": 10000,
+    "MultibrowserEnabled": true,
+    "Browsers": [
+      "chrome",
+      "firefox",
+      "msedge"
+    ]
+  },
+  "Playwright": {
+    "SlowMo": 0,
+    "DevTools": false
+  },
+  "TestData": {
+    "SearchTerms": [
+      "covid",
+      "appointments"
+    ]
+  },
+  "Reporting": {
+    "ScreenshotOnFailure": true
+  }
+}

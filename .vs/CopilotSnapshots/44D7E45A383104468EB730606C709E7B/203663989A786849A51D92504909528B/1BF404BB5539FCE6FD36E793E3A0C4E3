@@ -1,0 +1,29 @@
+﻿# GitHub Actions workflow snippet to run tests and upload TestResults artifacts
+name: Playwright Tests
+on:
+  workflow_dispatch: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore PlaywrightTests/PlaywrightTests.csproj
+
+      - name: Run tests
+        run: |
+          dotnet test PlaywrightTests/PlaywrightTests.csproj --logger "trx;LogFileName=TestResults.trx"
+
+      - name: Upload TestResults
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults
+          path: PlaywrightTests/bin/Debug/net8.0/TestResults
+
+      # Optional: use npx playwright show-report if you produce a Playwright report via @playwright/test
