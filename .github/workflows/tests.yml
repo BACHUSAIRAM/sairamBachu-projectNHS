@@ -55,24 +55,38 @@ jobs:
     - name: Collect Test Artifacts
       if: always()
       run: |
-        echo "Collecting Extent Report and artifacts"
-      working-directory: PlaywrightTests
+        echo "Test results are stored under PlaywrightTests/TestResults"
+
+    - name: Get TestResults Path
+      if: always()
+      id: testresults
+      shell: pwsh
+      run: |
+        $testResultsPath = "PlaywrightTests/TestResults"
+        echo "TestResults expected at: $testResultsPath"
+        if (Test-Path $testResultsPath) {
+          echo "testresults_exists=true" >> $env:GITHUB_OUTPUT
+          echo "testresults_path=$testResultsPath" >> $env:GITHUB_OUTPUT
+        } else {
+          echo "testresults_exists=false" >> $env:GITHUB_OUTPUT
+          echo "Warning: TestResults folder not found at $testResultsPath"
+        }
 
     - name: Upload Test Results
-      if: always()
+      if: always() && steps.testresults.outputs.testresults_exists == 'true'
       uses: actions/upload-artifact@v3
       with:
         name: test-results-${{ matrix.os }}-${{ matrix.browser }}
         path: |
           PlaywrightTests/**/*.trx
-          PlaywrightTests/**/TestResults/**
+          ${{ steps.testresults.outputs.testresults_path }}/**
 
     - name: Upload Extent HTML Report
-      if: always()
+      if: always() && steps.testresults.outputs.testresults_exists == 'true'
       uses: actions/upload-artifact@v3
       with:
         name: extent-report-${{ matrix.os }}-${{ matrix.browser }}
-        path: PlaywrightTests/**/TestResults/**/ExtentReport.html
+        path: ${{ steps.testresults.outputs.testresults_path }}/**/ExtentReport.html
 
     - name: Publish Test Results
       if: always()

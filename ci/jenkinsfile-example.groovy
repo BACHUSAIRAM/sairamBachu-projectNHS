@@ -28,14 +28,14 @@ pipeline {
       }
       post {
         always {
-          archiveArtifacts artifacts: 'PlaywrightTests/bin/Debug/net8.0/TestResults/**', fingerprint: true
-          junit allowEmptyResults: true, testResults: 'PlaywrightTests/**/TestResults/*.trx'
-          publishHTML target: [reportDir: 'PlaywrightTests/bin/Debug/net8.0/TestResults', reportFiles: 'ExtentReport.html', reportName: 'Extent Report']
+          archiveArtifacts artifacts: 'PlaywrightTests/TestResults/**', fingerprint: true
+          junit allowEmptyResults: true, testResults: 'PlaywrightTests/TestResults/**/*.trx'
+          publishHTML target: [reportDir: 'PlaywrightTests/TestResults', reportFiles: 'ExtentReport.html', reportName: 'Extent Report']
 
           // Compress and cleanup older runs to save disk space
           script {
             def keep = 5
-            def root = "PlaywrightTests/bin/Debug/net8.0/TestResults"
+            def root = "PlaywrightTests/TestResults"
             bat "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File ci\\cleanup-and-compress.ps1 -root '${root}' -keep ${keep}"
           }
         }

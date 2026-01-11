@@ -2,16 +2,79 @@
 **/bin/
 **/obj/
 
-# Test run artifacts
+# Test run artifacts - stored under PlaywrightTests/TestResults
 **/TestResults/
+**/TestResultsHistory/
+../*-TestResults/
+*.trx
+*.coverage
+*.coveragexml
 
 # Playwright local packages
 PlaywrightTests/bin/Debug/net*/.playwright/
+.playwright/
+playwright-report/
+test-results/
+
+# Tools Build Outputs
+tools/**/bin/
+tools/**/obj/
+
+# User-specific
+*.user
+*.suo
+*.rsuser
+*.userosscache
+*.sln.docstates
+.vscode/
+.idea/
+
+# Visual Studio
+.vs/
+*.cache
+*.vsidx
+*.vspscc
+*.vssscc
+.vshistory/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Auto-Generated Files
+*.feature.cs
+GlobalUsings.g.cs
+AssemblyInfo.cs
+.NETCoreApp*.AssemblyAttributes.cs
+Microsoft.NET.Test.Sdk.Program.cs
+
+# Temporary Files
+*.tmp
+*.temp
+~$*
+*.bak
+
+# OS Files
+.DS_Store
+Thumbs.db
+Desktop.ini
 
 # Local scripts artifacts
 scripts/artifacts/
 
-# User-specific
-*.user
-.vscode/
-.idea/
+# GitHub Copilot and sensitive data
+.copilot/
+copilot-chat/
+CopilotSnapshots/
+
+# Sensitive configuration (if any)
+appsettings.local.json
+secrets.json
+*.key
+*.pem
+*.pfx

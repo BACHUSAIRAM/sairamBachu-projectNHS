@@ -10,9 +10,9 @@ stage('Test') {
   }
   post {
     always {
-      archiveArtifacts artifacts: 'PlaywrightTests/bin/Debug/net8.0/TestResults/**', fingerprint: true
-      publishHTML([allowMissing: false, alwaysLinkToLastBuild: true, keepAll: true, reportDir: 'PlaywrightTests/bin/Debug/net8.0/TestResults', reportFiles: 'ExtentReport.html', reportName: 'Extent Report'])
-      junit 'PlaywrightTests/**/TestResults/*.trx'
+      archiveArtifacts artifacts: 'PlaywrightTests/TestResults/**', fingerprint: true
+      publishHTML([allowMissing: false, alwaysLinkToLastBuild: true, keepAll: true, reportDir: 'PlaywrightTests/TestResults', reportFiles: 'ExtentReport.html', reportName: 'Extent Report'])
+      junit 'PlaywrightTests/TestResults/**/*.trx'
     }
   }
 }

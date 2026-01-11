@@ -66,7 +66,7 @@ pipeline {
         
         stage('Collect Artifacts') {
             steps {
-                echo "Collecting Extent Reports and artifacts..."
+                echo "Collecting Extent Reports and artifacts from PlaywrightTests/TestResults..."
             }
         }
     }
@@ -75,16 +75,23 @@ pipeline {
         always {
             echo "Publishing test results..."
             
-            // Publish test results
+            // Publish test results (trx file is still in standard location)
             junit 'PlaywrightTests/test-results.trx'
             
-            // Archive artifacts
-            archiveArtifacts artifacts: 'PlaywrightTests/**/TestResults/**', allowEmptyArchive: true
+            // Archive artifacts from project-level TestResults folder
+            script {
+                def testResultsPath = "PlaywrightTests/TestResults/**"
+                 echo "Archiving from: ${testResultsPath}"
+                 archiveArtifacts artifacts: testResultsPath, allowEmptyArchive: true
+            }
         }
         
         failure {
             echo "Tests failed!"
-            archiveArtifacts artifacts: 'PlaywrightTests/**/TestResults/**', allowEmptyArchive: true
+            script {
+                def testResultsPath = "PlaywrightTests/TestResults/**"
+                 archiveArtifacts artifacts: testResultsPath, allowEmptyArchive: true
+            }
         }
         
         success {
