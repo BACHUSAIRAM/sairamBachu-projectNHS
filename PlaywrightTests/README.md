@@ -431,15 +431,18 @@ This repository contains an Xray integration model layer:
 
 ## Browser binaries (avoid repeated downloads)
 
-Playwright normally downloads browser binaries per machine/user cache. If you want the team to **share browser binaries via the repository**, use a repo-local folder and point Playwright to it.
+Playwright normally downloads browser binaries per machine/user cache.
 
-### Repo-managed browsers folder
+**Important:** Browser binaries are large and are **not committed** to the GitHub repository by default.
 
-This repository is configured to allow committing browser binaries under:
+Recommended options:
 
-- `PlaywrightTests/.playwright-browsers/`
+- Use your CI cache (recommended for Jenkins/GitHub Actions)
+- Or set `PLAYWRIGHT_BROWSERS_PATH` to a shared folder on your machine/agent
 
-Playwright will use this folder when you set `PLAYWRIGHT_BROWSERS_PATH`.
+### Example: repo-local cache folder (not committed)
+
+You can still use a folder like `PlaywrightTests/.playwright-browsers/` locally, but keep it out of git.
 
 ### Windows
 
@@ -483,4 +486,3 @@ dotnet test
 ```
 
 > Note: even if you use a non-PowerShell terminal on Windows (e.g., cmd), Playwright’s installer script here is a PowerShell script, so PowerShell 7 (`pwsh`) must be available.
-> Note: committing browser binaries increases repo size.
