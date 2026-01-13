@@ -49,10 +49,8 @@ PlaywrightTests/bin/Release/net*/.playwright/
 .playwright/
 playwright/.cache/
 
-# Local, repo-managed browser binaries (optional).
-# If the team stores browsers inside the repo under `PlaywrightTests/.playwright-browsers/`, include it:
-!PlaywrightTests/.playwright-browsers/
-!PlaywrightTests/.playwright-browsers/**
+# Local Playwright browser binaries cache (do not commit)
+PlaywrightTests/.playwright-browsers/
 
 # Playwright Reports and Traces
 playwright-report/
